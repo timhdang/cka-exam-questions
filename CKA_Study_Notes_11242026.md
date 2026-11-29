@@ -3009,6 +3009,7 @@ kubectl get pods -A -o custom-columns="NAMESPACE:.metadata.namespace,POD:.metada
 **Common CKA custom-columns**
 
 Information	JSONPath
+```bash
 Pod name	.metadata.name
 Namespace	.metadata.namespace
 Pod IP	.status.podIP
@@ -3017,6 +3018,7 @@ QoS class	.status.qosClass
 Host IP	.status.hostIP
 Service account	.spec.serviceAccountName
 Restart count	.status.containerStatuses[*].restartCount
+```
 
 
 *End of notes.*
