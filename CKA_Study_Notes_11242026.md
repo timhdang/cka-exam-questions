@@ -965,6 +965,48 @@ kubectl create cronjob backup --image=busybox \
   --schedule="*/5 * * * *" -- echo hello
 ```
 
+1. RollingUpdate (default)
+Kubernetes gradually replaces old Pods with new Pods.
+
+Example: Deployment has 4 replicas.
+
+```yaml
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx
+spec:
+  replicas: 4
+  strategy:
+    **type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 25%
+      maxUnavailable: 25%**
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:1.27
+```
+
+What do the settings mean?
+Setting	Meaning
+maxSurge: 25%	Maximum extra Pods above desired replicas
+maxUnavailable: 25%	Maximum Pods allowed to be unavailable during update
+
+For 4 replicas:
+- 25% of 4 = 1 Pod.
+- Maximum Pods during update = 5.
+- Minimum available Pods during update = 3.
+
+
+
 > 💡 **More rollout commands**
 >
 > ```bash
