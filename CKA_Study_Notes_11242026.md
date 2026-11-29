@@ -3002,5 +3002,21 @@ Understand `--tcp=80:8080`: `--tcp=<service-port>:<target-port>`
 | `:set list` | Show hidden characters (spot tabs in YAML) |
 
 ---
+### 6.6.4 Common Custom Columns
+```
+kubectl get pods -A -o custom-columns="NAMESPACE:.metadata.namespace,POD:.metadata.name,IP:.status.podIP"
+```
+**Common CKA custom-columns**
+
+Information	JSONPath
+Pod name	.metadata.name
+Namespace	.metadata.namespace
+Pod IP	.status.podIP
+Node name	.spec.nodeName
+QoS class	.status.qosClass
+Host IP	.status.hostIP
+Service account	.spec.serviceAccountName
+Restart count	.status.containerStatuses[*].restartCount
+
 
 *End of notes.*
