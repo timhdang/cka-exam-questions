@@ -1725,6 +1725,7 @@ kubectl describe svc web
 > - Quick access test without exposing anything: `kubectl port-forward svc/web 8080:80` then `curl localhost:8080`.
 
 **Headless Service and ExternalName**
+or kubectl create service clusterip web --cluster-ip="None" --tcp=80:80
 
 ```yaml
 apiVersion: v1
