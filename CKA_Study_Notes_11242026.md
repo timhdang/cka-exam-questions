@@ -2464,6 +2464,50 @@ spec:
 > - A PVC in use by a Pod is protected (`kubernetes.io/pvc-protection`); deleting it stays `Terminating` until the Pod is gone.
 > - **Expand a PVC:** the StorageClass needs `allowVolumeExpansion: true`; then edit the PVC's `spec.resources.requests.storage` to a larger value. PVCs cannot be shrunk.
 
+
+##SHARING a PVC
+
+# Pod 1: mounts at /usr/share/nginx/html
+```yaml
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
+      volumeMounts:
+        - name: data
+          mountPath: /usr/share/nginx/html
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: pvc-manual
+```
+# Pod 2: same claim, mounts at /data
+```yaml
+spec:
+  containers:
+    - name: nginx
+      image: nginx:1.27
+      volumeMounts:
+        - name: data
+          mountPath: /data
+  volumes:
+    - name: data
+      persistentVolumeClaim:
+        claimName: pvc-manual
+```
+Test
+bash
+kubectl get pvc pvc-manual -n storage-lab          # STATUS Bound, check ACCESS MODES
+kubectl get pods -n storage-lab -o wide            # check NODE of each Pod
+
+# write in Pod 1 (sh -c, so > runs inside the Pod, not on your machine)
+kubectl exec -n storage-lab storage-pod -- sh -c 'echo "CKA Storage Practice" > /usr/share/nginx/html/index.html'
+
+# read in Pod 2 (different path!)
+kubectl exec -n storage-lab storage-pod-2 -- cat /data/index.html
+
+
+
 ## 4.3 StorageClass
 
 Important fields:
