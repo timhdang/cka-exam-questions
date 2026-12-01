@@ -2420,6 +2420,43 @@ spec:
 > - `Recycle` is deprecated; dynamically provisioned PVs inherit the StorageClass `reclaimPolicy` (default `Delete`).
 > - PVs are **cluster-scoped** (no namespace); PVCs are namespaced.
 
+##Volume Types
+# ConfigMap: each key is a file
+kubectl exec volume-types -- ls /etc/config
+kubectl exec volume-types -- cat /etc/config/app.mode      # dev
+
+# Secret: each key is a file, already base64-decoded
+kubectl exec volume-types -- ls /etc/secret
+kubectl exec volume-types -- cat /etc/secret/username      # admin
+
+# emptyDir: writable scratch space
+kubectl exec volume-types -- sh -c 'echo hello > /cache/test.txt && cat /cache/test.txt'
+
+## HostPath
+hostPath mounts a file or directory from the node's filesystem into the Pod. Unlike emptyDir, the data survives Pod deletion, but it stays on that one node.
+
+yaml
+apiVersion: v1
+kind: Pod
+metadata:
+  name: hostpath-demo
+spec:
+  nodeSelector:
+    kubernetes.io/hostname: cka-worker
+  containers:
+    - name: nginx
+      image: nginx:1.27
+      volumeMounts:
+        - name: host-dir
+          mountPath: /data
+  volumes:
+    - name: host-dir
+      hostPath:
+        path: /mnt/hostpath-demo
+        type: DirectoryOrCreate
+
+
+
 ## 4.2 PersistentVolumeClaim (PVC)
 
 **Bound vs Pending** depends on the binding mode:
