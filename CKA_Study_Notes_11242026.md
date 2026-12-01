@@ -1636,8 +1636,26 @@ spec:
 ```
 
 > ⚠️ **Correction:** the original example was introduced as a native sidecar but used the classic form (both containers under `containers`). Both patterns are shown now. Native sidecars start **before** the main containers, keep running, and are stopped **after** them (so they also work correctly in Jobs). Use `kubectl logs sidecar-demo -c sidecar` to read the sidecar output.
+## 2.10 Commands
+only use sh -c once
 
-## 2.10 YAML style: lists
+``` bash
+to combine
+echo "CKA Storage Practice" > /usr/share/nginx/html/index.html
+sh -c sleep infinity 
+```
+---> combine: 
+```bash
+["sh", "-c", "echo 'CKA Storage Practice' > /usr/share/nginx/html/index.html && sleep infinity"]
+```
+**Note**
+No commands after sleep infinity will be run.
+Check command just ran on container
+```bash
+kubectl get pod storage-pod -n storage-lab -o jsonpath='{.spec.containers[0].command}{"\n"}'
+```
+
+## 2.11 YAML style: lists
 
 **Style 1 – Indented list (recommended for readability)**
 
