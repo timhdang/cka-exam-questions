@@ -1649,7 +1649,9 @@ sh -c sleep infinity
 ["sh", "-c", "echo 'CKA Storage Practice' > /usr/share/nginx/html/index.html && sleep infinity"]
 ```
 **Note**
-No commands after sleep infinity will be run.
+1. Use ; instead of && in case the previous commands error
+ 
+2.No commands after sleep infinity will be run.
 Check command just ran on container
 ```bash
 kubectl get pod storage-pod -n storage-lab -o jsonpath='{.spec.containers[0].command}{"\n"}'
