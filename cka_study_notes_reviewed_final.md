@@ -3280,4 +3280,10 @@ Understand `--tcp=80:8080`: `--tcp=<service-port>:<target-port>`
 | `:set list` | Show hidden characters (spot tabs in YAML) |
 
 ---
+### For Kubernetes (containerd), the default CNI configuration and binary locations are:
+/etc/cni/net.d/ = CNI configuration
+/opt/cni/bin/ = CNI executables
+/etc/containerd/config.toml = containerd runtime configuration
+/etc/kubernetes/manifests/ = static Pod manifests
+
 *End of notes.*
