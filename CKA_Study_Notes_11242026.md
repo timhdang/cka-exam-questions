@@ -3037,6 +3037,29 @@ chmod +x /script.sh
 /script.sh
 ```
 
+Linux wc Command
+
+The wc (word count) command in Linux counts lines, words, characters, and bytes in files or standard input. Running wc filename without flags prints the number of newlines, words, and bytes followed by the file name.
+
+Common Options
+```bash
+-l (--lines): Counts newline characters (often used to count lines or piped output).
+-w (--words): Counts words (sequences of non-whitespace characters separated by spaces, tabs, or newlines).
+-c (--bytes): Counts total bytes.
+-m (--chars): Counts characters, including multi-byte characters in encodings like UTF-8.
+-L (--max-line-length): Prints the display width of the longest line.
+
+Common Examples
+Count lines in a log file:
+```bash
+wc -l /var/log/syslog
+```
+
+Count matching lines from a search:
+```bash
+grep "ERROR" app.log | wc -l
+```
+
 > 💡 **Process / network quick checks on a node:** `ss -tulpn | grep 6443`, `ps aux | grep kubelet`, `systemctl cat <unit>`, `journalctl -u <unit> --since "10 min ago"`, `grep -R "pattern" /etc/kubernetes/`.
 
 ## 6.4 Nginx basic config
@@ -3165,4 +3188,15 @@ Restart count	.status.containerStatuses[*].restartCount
 ```
 
 
+## Misc. 
+
+Kubelet: 
+which kubelet
+2. Configuration & Service FilesKubelet config file: Typically /var/lib/kubelet/config.yaml (passed via --config).   Systemd unit & drop-ins:/usr/lib/systemd/system/kubelet.service (or /lib/systemd/system/kubelet.service on some distros)   /usr/lib/systemd/system/kubelet.service.d/10-kubeadm.conf (when using kubeadm)   Custom overrides are commonly placed in /etc/systemd/system/kubelet.service.d/.Static pod manifests: Typically /etc/kubernetes/manifests (configured via staticPodPath).   3. Runtime & State DataKubelet root/base directory: /var/lib/kubelet (configurable via --root-dir).Certificates & keys: Usually /var/lib/kubelet/pki (configurable via --cert-dir).
+
+
+Kubeapi
+/etc/kubernetes/manifests/kube-apiserver.yaml
+
+Check your active kubeconfig (~/.kube/config or /etc/kubernetes/admin.conf
 *End of notes.*
