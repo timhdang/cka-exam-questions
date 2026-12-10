@@ -835,14 +835,564 @@ helm push my-chart-0.1.0.tgz \
 
 ---
 
-# 14. CKA Exam Scenarios
+14. CKA Exam Scenarios
 
 Practice these tasks without looking at the command reference.
 
-## Scenario 1 — Install Argo CD Using Helm
+Scenario 1 — Install Argo CD Using Helm
 
-**Requirements:**
+Requirements:
 
-1. Add the Argo CD Helm repository.
-2. Update repository information.
-3. Create namespace
+Add the Argo CD Helm repository.
+
+Update repository information.
+
+Create namespace argocd.
+
+Install the chart as release argo-cd.
+
+Skip CRDs during installation.
+
+Hints:
+
+helm repo add
+
+helm repo update
+
+helm install
+
+--namespace
+
+--create-namespace
+
+--skip-crds
+
+Scenario 2 — Find a Chart's Default Values
+
+You need to identify the default values for an NGINX chart.
+
+Requirements:
+
+Search for the chart.
+
+Display its default values.
+
+Identify the replica count.
+
+Identify the Service type.
+
+Hints:
+
+helm search repo
+
+helm show values
+
+Scenario 3 — Upgrade an Existing Release
+
+You have an installed release:
+
+Release: my-nginx
+Namespace: web
+
+Requirements:
+
+Upgrade the release.
+
+Set replica count to 3.
+
+Preserve previously configured custom values.
+
+Wait for the upgrade to complete.
+
+Hints:
+
+helm upgrade
+
+--reuse-values
+
+--set
+
+--wait
+
+Scenario 4 — Rollback a Failed Upgrade
+
+Your release has three revisions.
+
+REVISION    STATUS
+1           superseded
+2           superseded
+3           deployed
+
+Revision 3 contains a broken configuration.
+
+Requirements:
+
+Inspect release history.
+
+Roll back to revision 2.
+
+Verify the release status.
+
+Confirm the new revision.
+
+Hints:
+
+helm history
+
+helm rollback
+
+helm status
+
+Scenario 5 — Inspect an Existing Release
+
+You are given:
+
+Release: my-app
+Namespace: production
+
+Requirements:
+
+Display release status.
+
+Display user-supplied values.
+
+Display all computed values.
+
+Display generated Kubernetes manifests.
+
+Display release history.
+
+Hints:
+
+helm status
+
+helm get values
+
+helm get manifest
+
+helm history
+
+Scenario 6 — Render a Chart Without Installing It
+
+You have a local chart:
+
+/course/nginx/
+
+Requirements:
+
+Render all Kubernetes manifests.
+
+Set replica count to 4.
+
+Save the rendered YAML to /tmp/nginx-rendered.yaml.
+
+Validate the chart.
+
+Hints:
+
+helm template
+
+--set
+
+--output-dir (optional)
+
+Shell redirection (>)
+
+helm lint
+
+Example target command pattern:
+
+helm template my-nginx /course/nginx/ \
+  --set replicaCount=4 \
+  > /tmp/nginx-rendered.yaml
+
+Scenario 7 — Install a Chart in a Specific Namespace
+
+Requirements:
+
+Install a chart called nginx.
+
+Name the release web-server.
+
+Namespace: web.
+
+Create the namespace if it does not exist.
+
+Set the Service type to NodePort.
+
+Hints:
+
+helm install
+
+--namespace
+
+--create-namespace
+
+--set
+
+15. Common Helm Mistakes
+
+Mistake
+
+Correct approach
+
+Forgetting to update repository information
+
+Run helm repo update
+
+Confusing chart name with release name
+
+Release name is the installed instance name
+
+Installing into the wrong namespace
+
+Specify -n <namespace>
+
+Losing custom values during upgrade
+
+Consider --reuse-values
+
+Upgrading without inspecting changes
+
+Use helm diff if the diff plugin is installed, or helm template
+
+Using helm search repo without adding a repository
+
+Add the repository first
+
+Confusing chart version with application version
+
+Inspect helm show chart
+
+Assuming rollback deletes newer history
+
+Rollback creates another revision
+
+Assuming helm template installs resources
+
+It only renders YAML
+
+Assuming uninstall always retains history
+
+Use --keep-history
+
+Important: Chart Version vs App Version
+
+Inside Chart.yaml:
+
+apiVersion: v2
+name: nginx
+version: 1.2.0
+appVersion: "1.25.0"
+
+Field
+
+Meaning
+
+version
+
+Helm chart version
+
+appVersion
+
+Application version packaged by the chart
+
+Remember: helm install --version selects the chart version, not the application version.
+
+Important: Helm and CRDs
+
+Helm handles CRDs differently from ordinary chart templates.
+
+CRDs placed in the chart's crds/ directory are installed before templates.
+
+Helm does not upgrade existing CRDs in this directory.
+
+Helm does not delete these CRDs during uninstall.
+
+--skip-crds skips installing CRDs during installation.
+
+16. Final Helm Command Cheat Sheet
+
+The commands worth memorizing for the CKA exam.
+
+Repository
+
+Purpose
+
+Command
+
+Add repository
+
+helm repo add <name> <url>
+
+List repositories
+
+helm repo list
+
+Update repositories
+
+helm repo update
+
+Search charts
+
+helm search repo <keyword>
+
+Search Artifact Hub
+
+helm search hub <keyword>
+
+Remove repository
+
+helm repo remove <name>
+
+Chart Inspection
+
+Purpose
+
+Command
+
+Show chart metadata
+
+helm show chart <chart>
+
+Show default values
+
+helm show values <chart>
+
+Show README
+
+helm show readme <chart>
+
+Show all chart information
+
+helm show all <chart>
+
+Download chart
+
+helm pull <chart>
+
+Installation
+
+Purpose
+
+Command
+
+Install
+
+helm install <release> <chart>
+
+Install in namespace
+
+helm install <release> <chart> -n <ns>
+
+Create namespace
+
+helm install <release> <chart> -n <ns> --create-namespace
+
+Install with values
+
+helm install <release> <chart> -f values.yaml
+
+Install with override
+
+helm install <release> <chart> --set key=value
+
+Dry run
+
+helm install <release> <chart> --dry-run --debug
+
+Skip CRDs
+
+helm install <release> <chart> --skip-crds
+
+Upgrade
+
+Purpose
+
+Command
+
+Upgrade
+
+helm upgrade <release> <chart>
+
+Upgrade or install
+
+helm upgrade --install <release> <chart>
+
+Upgrade with values
+
+helm upgrade <release> <chart> -f values.yaml
+
+Upgrade with override
+
+helm upgrade <release> <chart> --set key=value
+
+Preserve old values
+
+helm upgrade <release> <chart> --reuse-values
+
+Wait for completion
+
+helm upgrade <release> <chart> --wait
+
+Release Management
+
+Purpose
+
+Command
+
+List releases
+
+helm list
+
+List all namespaces
+
+helm list -A
+
+Release status
+
+helm status <release>
+
+Release history
+
+helm history <release>
+
+Rollback
+
+helm rollback <release> <revision>
+
+Uninstall
+
+helm uninstall <release>
+
+Keep history
+
+helm uninstall <release> --keep-history
+
+Release Inspection
+
+Purpose
+
+Command
+
+Get values
+
+helm get values <release>
+
+Get all values
+
+helm get values <release> --all
+
+Get manifest
+
+helm get manifest <release>
+
+Get hooks
+
+helm get hooks <release>
+
+Get notes
+
+helm get notes <release>
+
+Chart Development
+
+Purpose
+
+Command
+
+Create chart
+
+helm create <chart>
+
+Validate chart
+
+helm lint <chart>
+
+Render templates
+
+helm template <release> <chart>
+
+Package chart
+
+helm package <chart>
+
+Update dependencies
+
+helm dependency update <chart>
+
+Build dependencies
+
+helm dependency build <chart>
+
+List dependencies
+
+helm dependency list <chart>
+
+Recommended Memorization Strategy
+
+Learn Helm in six command groups:
+
+Group
+
+Commands to memorize
+
+Repository
+
+add, list, update, search
+
+Chart
+
+show, pull, template, lint
+
+Install
+
+install, --set, -f, --namespace
+
+Upgrade
+
+upgrade, --install, --reuse-values, --wait
+
+Inspect
+
+list, status, history, get
+
+Recovery
+
+rollback, uninstall
+
+The 10 Commands I Would Memorize First
+
+# 1. Add repository
+helm repo add <name> <url>
+
+# 2. Update repositories
+helm repo update
+
+# 3. Search charts
+helm search repo <keyword>
+
+# 4. Inspect default values
+helm show values <chart>
+
+# 5. Install chart
+helm install <release> <chart> -n <ns> --create-namespace
+
+# 6. Install or upgrade
+helm upgrade --install <release> <chart> -n <ns>
+
+# 7. List all releases
+helm list -A
+
+# 8. Inspect release
+helm status <release> -n <ns>
+
+# 9. Inspect history
+helm history <release> -n <ns>
+
+# 10. Rollback
+helm rollback <release> <revision> -n <ns>
+
+Final exam mindset: Repository → Search → Show Values → Install → Inspect → Upgrade → History → Rollback.
+
+If you understand this lifecycle and can execute these commands without looking them up, you have the core Helm command knowledge needed for CKA-style tasks.
