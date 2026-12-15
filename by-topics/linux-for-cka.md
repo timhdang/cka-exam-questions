@@ -1,31 +1,46 @@
-# CKA Linux Practice Scenarios & Command Reference
+# CKA Practice Scenarios
 
-A hands-on Linux practice set for Kubernetes administrators preparing for the Certified Kubernetes Administrator (CKA) exam.
+A hands-on practice set for Kubernetes administrators preparing for the Certified Kubernetes Administrator (CKA) exam.
 
-**How to use this guide:** Attempt each scenario without looking at the hints first. Run commands on a disposable lab node or VM, and verify the result before moving on.
+**How to use this guide:** Work through each scenario on a disposable lab cluster or VM. Figure out the commands yourself, and verify the result before moving on.
 
 ## Table of Contents
 
-- [Practice Scenarios](#practice-scenarios)
-  - [1. Install a Local Debian Package](#scenario-1--install-a-local-debian-package)
-  - [2. Repair a Failed Kubelet Service](#scenario-2--repair-a-failed-kubelet-service)
-  - [3. Find Which Process Uses Port 6443](#scenario-3--find-which-process-uses-port-6443)
-  - [4. Kernel Module Missing](#scenario-4--kernel-module-missing)
-  - [5. Enable IP Forwarding](#scenario-5--enable-ip-forwarding)
-  - [6. Find a Configuration File](#scenario-6--find-a-configuration-file)
-  - [7. Troubleshoot Disk Space](#scenario-7--troubleshoot-disk-space)
-  - [8. Inspect DNS and Network Connectivity](#scenario-8--inspect-dns-and-network-connectivity)
-  - [9. Find and Inspect a Running Container](#scenario-9--find-and-inspect-a-running-container)
-  - [10. Repair a Broken Package Installation](#scenario-10--repair-a-broken-package-installation)
-- [Common Mistakes](#common-mistakes)
-- [Linux Command Cheat Sheet](#linux-command-cheat-sheet)
-- [Recommended Memorization Order](#recommended-memorization-order)
-- [Final Exam Troubleshooting Mindset](#final-exam-troubleshooting-mindset)
+**Linux and Node Scenarios**
+
+- [1. Install a Local Debian Package](#scenario-1--install-a-local-debian-package)
+- [2. Repair a Failed Kubelet Service](#scenario-2--repair-a-failed-kubelet-service)
+- [3. Find Which Process Uses Port 6443](#scenario-3--find-which-process-uses-port-6443)
+- [4. Kernel Module Missing](#scenario-4--kernel-module-missing)
+- [5. Enable IP Forwarding](#scenario-5--enable-ip-forwarding)
+- [6. Find a Configuration File](#scenario-6--find-a-configuration-file)
+- [7. Troubleshoot Disk Space](#scenario-7--troubleshoot-disk-space)
+- [8. Inspect DNS and Network Connectivity](#scenario-8--inspect-dns-and-network-connectivity)
+- [9. Find and Inspect a Running Container](#scenario-9--find-and-inspect-a-running-container)
+- [10. Repair a Broken Package Installation](#scenario-10--repair-a-broken-package-installation)
+
+**Kubernetes Scenarios**
+
+- [11. Back Up and Restore etcd](#scenario-11--back-up-and-restore-etcd)
+- [12. Upgrade a Control Plane Node](#scenario-12--upgrade-a-control-plane-node)
+- [13. Drain and Return a Worker Node](#scenario-13--drain-and-return-a-worker-node)
+- [14. Join a New Worker Node](#scenario-14--join-a-new-worker-node)
+- [15. Check Certificate Expiration](#scenario-15--check-certificate-expiration)
+- [16. Fix a Pod Stuck in Pending](#scenario-16--fix-a-pod-stuck-in-pending)
+- [17. Schedule Around a Taint](#scenario-17--schedule-around-a-taint)
+- [18. Recover a Crashing Static Pod](#scenario-18--recover-a-crashing-static-pod)
+- [19. Debug a Service With No Endpoints](#scenario-19--debug-a-service-with-no-endpoints)
+- [20. Fix a Pending PersistentVolumeClaim](#scenario-20--fix-a-pending-persistentvolumeclaim)
+- [21. Create a Scoped ServiceAccount](#scenario-21--create-a-scoped-serviceaccount)
+- [22. Restrict Traffic With a NetworkPolicy](#scenario-22--restrict-traffic-with-a-networkpolicy)
+- [23. Debug DNS Resolution Inside a Cluster](#scenario-23--debug-dns-resolution-inside-a-cluster)
+- [24. Enforce a Namespace Resource Limit](#scenario-24--enforce-a-namespace-resource-limit)
+- [25. Prepare a Node for Kubernetes](#scenario-25--prepare-a-node-for-kubernetes)
+- [26. Locate the Kubelet Config Source](#scenario-26--locate-the-kubelet-config-source)
 
 ---
 
-## Practice Scenarios
-
+## Linux and Node Scenarios
 
 ## Scenario 1 — Install a Local Debian Package
 
@@ -40,18 +55,10 @@ You receive:
 ### Tasks
 
 1. Inspect the package metadata.
-2. Install the package using `dpkg`.
+2. Install the package.
 3. Identify and resolve dependency errors if any occur.
 4. Verify the package is installed.
-5. Verify the containerd service.
-
-### Hints
-
-- `dpkg-deb -I`
-- `dpkg -i`
-- `apt-get install -f`
-- `dpkg -s`
-- `systemctl status`
+5. Verify the containerd service is running.
 
 ---
 
@@ -59,7 +66,7 @@ You receive:
 
 **Difficulty:** Hard | **Time:** 8 minutes
 
-Kubelet is failing:
+Kubelet is failing with:
 
 ```
 Active: failed
@@ -72,17 +79,9 @@ status=203/EXEC
 2. Inspect the systemd unit.
 3. Identify the incorrect `ExecStart`.
 4. Fix the unit or create a drop-in override.
-5. Reload systemd.
+5. Apply the change so systemd picks it up.
 6. Restart kubelet.
 7. Verify the node becomes healthy.
-
-### Hints
-
-- `command -v`
-- `systemctl cat`
-- `systemctl daemon-reload`
-- `systemctl restart`
-- `journalctl -u kubelet`
 
 ---
 
@@ -90,24 +89,14 @@ status=203/EXEC
 
 **Difficulty:** Medium | **Time:** 5 minutes
 
-The Kubernetes API server is not reachable.
+The Kubernetes API server is not reachable from your workstation.
 
 ### Tasks
 
 1. Check whether anything listens on TCP port 6443.
 2. Identify the process.
 3. Check its state.
-4. Inspect the relevant logs.
-
-### Hints
-
-```bash
-sudo ss -lntp | grep 6443
-ps aux | grep kube-apiserver
-journalctl -u kubelet -n 100
-```
-
-Remember: In kubeadm, the API server is usually a static Pod, so inspect its container and kubelet logs too.
+4. Inspect the relevant logs, including the API server container and kubelet logs.
 
 ---
 
@@ -122,14 +111,8 @@ Kubelet reports networking-related problems.
 1. Check whether `br_netfilter` is loaded.
 2. Load `br_netfilter`.
 3. Load `overlay`.
-4. Persist both modules.
+4. Make both modules load automatically on every boot.
 5. Verify they are loaded.
-
-### Hints
-
-- `lsmod`
-- `modprobe`
-- `/etc/modules-load.d/`
 
 ---
 
@@ -137,21 +120,15 @@ Kubelet reports networking-related problems.
 
 **Difficulty:** Medium | **Time:** 5 minutes
 
-IPv4 forwarding is disabled.
+IPv4 forwarding is disabled on a node.
 
 ### Tasks
 
 1. Check the current value.
 2. Enable forwarding immediately.
-3. Make it persistent.
-4. Apply sysctl configuration.
+3. Make the setting survive a reboot.
+4. Apply the configuration.
 5. Verify the setting.
-
-### Hints
-
-- `sysctl -w`
-- `/etc/sysctl.d/`
-- `sysctl --system`
 
 ---
 
@@ -163,16 +140,9 @@ You need to find `kubelet.conf` on the node.
 
 ### Tasks
 
-1. Search under `/etc`.
-2. Print the file contents.
-3. Search for a specific configuration key.
-4. Display matching line numbers.
-
-### Hints
-
-- `find`
-- `cat`
-- `grep -n`
+1. Locate the file under `/etc`.
+2. Print its contents.
+3. Find the line that sets a specific key, such as `clusterDNS`, and show its line number.
 
 ---
 
@@ -186,20 +156,11 @@ A node reports disk pressure.
 
 1. Check filesystem usage.
 2. Check inode usage.
-3. Find large directories under `/var`.
-4. Inspect containerd storage usage.
+3. Find the largest directories under `/var`.
+4. Inspect how much storage containerd is using.
 5. Identify safe cleanup opportunities.
 
-### Hints
-
-```bash
-df -h
-df -i
-du -sh /var/*
-du -sh /var/lib/containerd
-```
-
-**Warning:** Do not manually delete containerd or kubelet internal data directories. Use supported runtime and Kubernetes cleanup procedures.
+**Constraint:** Do not manually delete containerd or kubelet internal data directories. Use supported runtime and Kubernetes cleanup procedures.
 
 ---
 
@@ -207,26 +168,15 @@ du -sh /var/lib/containerd
 
 **Difficulty:** Medium | **Time:** 5 minutes
 
-A worker cannot reach the API server.
+A worker node cannot reach the API server.
 
 ### Tasks
 
-1. Check its IP address.
+1. Check the node's IP addresses.
 2. Check its routing table.
-3. Test connectivity to the API server IP.
-4. Test TCP port 6443.
-5. Inspect DNS configuration if a hostname is used.
-
-### Hints
-
-```bash
-ip -br addr
-ip route
-ping -c 4 <api-server-ip>
-nc -zv <api-server-ip> 6443
-cat /etc/resolv.conf
-getent hosts <api-server-hostname>
-```
+3. Test basic connectivity to the API server IP.
+4. Test whether TCP port 6443 is reachable.
+5. If the API server is referenced by hostname, confirm that the name resolves and check the DNS configuration.
 
 ---
 
@@ -234,23 +184,15 @@ getent hosts <api-server-hostname>
 
 **Difficulty:** Medium | **Time:** 5 minutes
 
-A Kubernetes container is failing.
+A Kubernetes container on a node is failing.
 
 ### Tasks
 
-1. List all containers.
+1. List all containers on the node, including stopped ones.
 2. Identify the failed container.
 3. Inspect its logs.
-4. Inspect container details.
-5. Identify the failure.
-
-### Hints
-
-```bash
-sudo crictl ps -a
-sudo crictl logs <container-id>
-sudo crictl inspect <container-id>
-```
+4. Inspect its configuration and state details.
+5. Identify the reason for the failure.
 
 ---
 
@@ -258,263 +200,256 @@ sudo crictl inspect <container-id>
 
 **Difficulty:** Medium | **Time:** 5 minutes
 
-A previous package installation was interrupted.
+A previous package installation was interrupted and left the system in a partial state.
 
 ### Tasks
 
-1. Inspect package status.
-2. Complete pending package configuration.
+1. Inspect the status of installed packages.
+2. Complete any pending package configuration.
 3. Repair missing dependencies.
-4. Verify package status.
-
-### Hints
-
-```bash
-dpkg -l
-sudo dpkg --configure -a
-sudo apt-get install -f
-dpkg -s <package>
-```
+4. Verify the package is fully installed and healthy.
 
 ---
 
-## Common Mistakes
+## Kubernetes Scenarios
 
-| Mistake                                                                                       | Correct approach                                                   |
-| --------------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
-| Trying to install a `.deb` with `apt install package.deb` from an arbitrary current directory | Use `sudo apt install ./package.deb` or `sudo dpkg -i package.deb` |
-| `dpkg -i` reports missing dependencies                                                        | Run `sudo apt-get install -f`                                      |
-| Changing a systemd unit but not reloading systemd                                             | Run `sudo systemctl daemon-reload`                                 |
-| Restarting kubelet without inspecting logs                                                    | Check `journalctl -u kubelet` first                                |
-| Using `kill -9` immediately                                                                   | Try `SIGTERM` first                                                |
-| Changing sysctl only with `-w`                                                                | Persist settings under `/etc/sysctl.d/`                            |
-| Forgetting sudo for system-level changes                                                      | Use `sudo` where required                                          |
-| Confusing `df` and `du`                                                                       | `df` reports filesystem usage; `du` reports directory/file usage   |
-| Assuming a port is open because a process exists                                              | Check listening sockets with `ss`                                  |
-| Editing a static Pod manifest and leaving a backup in the manifest directory                  | Store backups outside `/etc/kubernetes/manifests/`                 |
-| Deleting runtime data to free disk space                                                      | Use supported cleanup procedures                                   |
-| Assuming `crictl` always knows the socket                                                     | Inspect `/etc/crictl.yaml` and runtime configuration               |
+## Scenario 11 — Back Up and Restore etcd
 
----
+**Difficulty:** Hard | **Time:** 15 minutes
 
-## Linux Command Cheat Sheet
+The cluster's etcd data must be backed up before a maintenance window.
 
-## Package Management
+### Tasks
 
-```bash
-sudo apt update
-sudo apt install <package>
-sudo apt install ./package.deb
-sudo dpkg -i package.deb
-sudo apt-get install -f
-sudo dpkg --configure -a
-dpkg -l
-dpkg -s <package>
-dpkg -L <package>
-dpkg -S /path/to/file
-sudo apt remove <package>
-sudo apt purge <package>
-```
-
-## systemd
-
-```bash
-systemctl status kubelet
-systemctl cat kubelet
-sudo systemctl start kubelet
-sudo systemctl stop kubelet
-sudo systemctl restart kubelet
-sudo systemctl enable --now kubelet
-sudo systemctl daemon-reload
-journalctl -u kubelet -n 100
-journalctl -u kubelet -f
-```
-
-## Processes
-
-```bash
-ps aux
-ps aux | grep kubelet
-pgrep -a kubelet
-top
-free -h
-kill <PID>
-kill -TERM <PID>
-kill -9 <PID>
-```
-
-## Files and Permissions
-
-```bash
-pwd
-ls -lah
-find /etc -name "*.yaml"
-grep -rn "pattern" /etc/
-cat file
-less file
-tail -f file
-cp source destination
-mv source destination
-mkdir -p directory
-chmod 644 file
-chmod +x script.sh
-chown user:group file
-```
-
-## Networking
-
-```bash
-ip addr
-ip -br addr
-ip route
-ip link
-ss -tulpn
-ss -lntp
-ping -c 4 <IP>
-nc -zv <IP> <PORT>
-curl -vk https://<IP>:6443
-cat /etc/resolv.conf
-getent hosts <hostname>
-```
-
-## Kernel and sysctl
-
-```
-lsmod
-sudo modprobe overlay
-sudo modprobe br_netfilter
-modinfo br_netfilter
-sysctl net.ipv4.ip_forward
-sudo sysctl -w net.ipv4.ip_forward=1
-sudo sysctl --system
-```
-
-## Storage
-
-```bash
-lsblk
-lsblk -f
-df -h
-df -i
-du -sh /var/*
-findmnt
-mount
-sudo mount /dev/sdb1 /mnt/data
-sudo umount /mnt/data
-blkid
-```
-
-## Kubernetes Node Debugging
-
-```bash
-systemctl status kubelet
-journalctl -u kubelet -n 100
-systemctl status containerd
-sudo crictl info
-sudo crictl ps -a
-sudo crictl images
-sudo crictl logs <container-id>
-ls /etc/kubernetes/manifests/
-ls /etc/cni/net.d/
-ls /opt/cni/bin/
-kubeadm certs check-expiration
-```
+1. Locate the etcd endpoint, certificates, and key files used by the API server.
+2. Take a snapshot of etcd and save it to `/var/backups/etcd-snapshot.db`.
+3. Verify the snapshot is valid.
+4. Simulate a restore by restoring the snapshot to a new data directory, `/var/lib/etcd-restored`.
+5. Describe what must change in the etcd static Pod manifest to use the restored data.
 
 ---
 
-## Recommended Memorization Order
+## Scenario 12 — Upgrade a Control Plane Node
 
-Prioritize these command groups:
+**Difficulty:** Hard | **Time:** 15 minutes
 
-| Priority | Topic              | Must-know commands                                |
-| -------- | ------------------ | ------------------------------------------------- |
-| 1        | Package management | `apt`, `dpkg -i`, `apt-get install -f`, `dpkg -l` |
-| 2        | systemd            | `status`, `restart`, `enable`, `daemon-reload`    |
-| 3        | Logs               | `journalctl -u`, `-n`, `-f`, `-xe`                |
-| 4        | Files              | `cat`, `find`, `grep`, `sed`, `tee`               |
-| 5        | Permissions        | `chmod`, `chown`, `ls -l`                         |
-| 6        | Networking         | `ip`, `ss`, `ping`, `curl`, `nc`                  |
-| 7        | Kernel             | `modprobe`, `lsmod`, `sysctl`                     |
-| 8        | Storage            | `lsblk`, `df`, `du`, `mount`                      |
-| 9        | Processes          | `ps`, `pgrep`, `kill`, `top`                      |
-| 10       | Runtime            | `crictl`, `containerd`, `kubelet`                 |
+The control plane node runs an older Kubernetes version and must be upgraded by one minor version.
 
-### The 15 Commands to Memorize
+### Tasks
 
-```bash
-# 1. Install a local Debian package
-sudo dpkg -i package.deb
-
-# 2. Repair missing dependencies
-sudo apt-get install -f
-
-# 3. Complete pending package configuration
-sudo dpkg --configure -a
-
-# 4. List installed packages
-dpkg -l
-
-# 5. Check service status
-systemctl status kubelet
-
-# 6. Restart service
-sudo systemctl restart kubelet
-
-# 7. Reload systemd configuration
-sudo systemctl daemon-reload
-
-# 8. Inspect service logs
-journalctl -u kubelet -n 100
-
-# 9. Find a file
-find /etc -name "kubelet.conf"
-
-# 10. Search file contents
-grep -rn "pattern" /etc/
-
-# 11. Inspect listening ports
-ss -tulpn
-
-# 12. Inspect IP and routes
-ip -br addr
-ip route
-
-# 13. Load a kernel module
-sudo modprobe br_netfilter
-
-# 14. Apply sysctl configuration
-sudo sysctl --system
-
-# 15. Inspect container runtime
-sudo crictl ps -a
-```
+1. Check which versions are available to upgrade to.
+2. Upgrade the kubeadm tool first.
+3. Plan the upgrade and confirm the target version.
+4. Apply the control plane upgrade.
+5. Upgrade the kubelet and kubectl on the node.
+6. Confirm the node reports the new version and is `Ready`.
 
 ---
 
-## Final Exam Troubleshooting Mindset
+## Scenario 13 — Drain and Return a Worker Node
 
-When a Kubernetes node breaks, troubleshoot in layers:
+**Difficulty:** Medium | **Time:** 8 minutes
 
-```bash
-Linux OS
-   |
-   +-- Package installed?
-   |
-   +-- systemd service running?
-   |
-   +-- Process healthy?
-   |
-   +-- Kernel modules and sysctl correct?
-   |
-   +-- Network connectivity working?
-   |
-   +-- Container runtime healthy?
-   |
-   +-- Kubelet healthy?
-   |
-   +-- Static Pods healthy?
-   |
-   +-- Kubernetes node Ready?
-```
+You need to perform maintenance on a worker node without disrupting workloads more than necessary.
 
-**Goal:** Be able to install packages, inspect services, diagnose Linux failures, and repair Kubernetes nodes without depending on a graphical interface or step-by-step instructions.
+### Tasks
+
+1. Safely evict the workloads from the node. Handle DaemonSet-managed Pods and any Pods with local data.
+2. Confirm the node is unschedulable and that Pods moved elsewhere.
+3. Return the node to service.
+4. Confirm new Pods can be scheduled on it.
+
+---
+
+## Scenario 14 — Join a New Worker Node
+
+**Difficulty:** Medium | **Time:** 10 minutes
+
+A new worker machine must join an existing kubeadm cluster.
+
+### Tasks
+
+1. Confirm the machine meets the prerequisites: container runtime, kubelet, and the required kernel and sysctl settings.
+2. Generate a valid join command from the control plane. The original token may have expired.
+3. Run the join command on the new node.
+4. Confirm the node appears as `Ready` in the cluster.
+
+---
+
+## Scenario 15 — Check Certificate Expiration
+
+**Difficulty:** Medium | **Time:** 5 minutes
+
+Before a planned upgrade, you need to confirm that no cluster certificate expires within the next 30 days.
+
+### Tasks
+
+1. Check the expiration date of every kubeadm-managed certificate.
+2. Identify any certificate expiring within 30 days.
+3. Renew the expiring certificates.
+4. Restart the affected control plane components.
+5. Verify that the API server is still reachable and serving the new certificate.
+
+---
+
+## Scenario 16 — Fix a Pod Stuck in Pending
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+A Deployment named `web` in the `shop` namespace has a Pod stuck in `Pending`.
+
+### Tasks
+
+1. Find the Pending Pod.
+2. Determine why the scheduler cannot place it.
+3. Fix the cause without deleting the Deployment.
+4. Confirm the Pod reaches `Running`.
+
+---
+
+## Scenario 17 — Schedule Around a Taint
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+A worker node named `worker-2` has been tainted, and a workload must still run on it.
+
+### Tasks
+
+1. Identify the taint on `worker-2`.
+2. Create a Pod named `batch-job` in the `jobs` namespace that runs on `worker-2`. It must tolerate the taint and must not be scheduled anywhere else.
+3. Verify the Pod is running on `worker-2`.
+4. Remove the taint and confirm nothing else changed on the node.
+
+---
+
+## Scenario 18 — Recover a Crashing Static Pod
+
+**Difficulty:** Hard | **Time:** 10 minutes
+
+The kube-scheduler on the control plane is crash-looping after a configuration change.
+
+### Tasks
+
+1. Find the static Pod manifest that controls the scheduler.
+2. Identify the error preventing the scheduler from starting.
+3. Fix the manifest.
+4. Confirm the scheduler is `Running` and that new Pods get scheduled.
+
+**Constraint:** Do not leave backup copies of the manifest in the manifest directory. The kubelet will treat them as static Pods.
+
+---
+
+## Scenario 19 — Debug a Service With No Endpoints
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+A Service named `api` in the `backend` namespace returns connection errors, and its endpoints list is empty.
+
+### Tasks
+
+1. Compare the Service's selector with the labels on the Pods.
+2. Identify the mismatch.
+3. Fix the problem so the Service has endpoints.
+4. Verify traffic reaches a Pod through the Service.
+
+---
+
+## Scenario 20 — Fix a Pending PersistentVolumeClaim
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+A PersistentVolumeClaim named `data-pvc` in the `storage-lab` namespace stays in `Pending`.
+
+### Tasks
+
+1. Check the claim's requested size, access mode, and storage class.
+2. Find a PersistentVolume or StorageClass that can satisfy it.
+3. Fix the claim or supply the missing volume.
+4. Mount the claim in a Pod and confirm the Pod can write to it.
+
+---
+
+## Scenario 21 — Create a Scoped ServiceAccount
+
+**Difficulty:** Medium | **Time:** 10 minutes
+
+A monitoring tool needs to read Pods and their logs in the `monitoring` namespace, and nothing else.
+
+### Tasks
+
+1. Create a ServiceAccount named `metrics-reader` in `monitoring`.
+2. Grant it read-only access to Pods and Pod logs in that namespace only.
+3. Verify the permission with an impersonation check: it should succeed for Pods and fail for Secrets and for other namespaces.
+
+---
+
+## Scenario 22 — Restrict Traffic With a NetworkPolicy
+
+**Difficulty:** Hard | **Time:** 12 minutes
+
+In the `payments` namespace, Pods labeled `app=db` should accept connections only from Pods labeled `app=api`. All other ingress to them must be blocked.
+
+### Tasks
+
+1. Confirm that the Pods currently accept traffic from any source.
+2. Create a NetworkPolicy that enforces the rule.
+3. Verify an `app=api` Pod can connect to a `db` Pod.
+4. Verify a Pod with a different label cannot connect.
+
+---
+
+## Scenario 23 — Debug DNS Resolution Inside a Cluster
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+Pods in the cluster cannot resolve Service names, but Pods can reach Service IP addresses directly.
+
+### Tasks
+
+1. Check that the cluster DNS Pods are running.
+2. Check the DNS address that Pods are configured to use.
+3. Test resolution of a Service name from a temporary debug Pod.
+4. Identify and fix the cause.
+
+---
+
+## Scenario 24 — Enforce a Namespace Resource Limit
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+The `team-a` namespace must not be able to request more than 2 CPU and 4Gi of memory in total.
+
+### Tasks
+
+1. Create a ResourceQuota in `team-a` that enforces this limit.
+2. Try to create a Deployment that exceeds the quota and observe the error.
+3. Create a Deployment that fits within the quota and confirm it runs.
+
+---
+
+## Scenario 25 — Prepare a Node for Kubernetes
+
+**Difficulty:** Medium | **Time:** 10 minutes
+
+A fresh Linux machine must meet the requirements for running kubelet before kubeadm is used on it.
+
+### Tasks
+
+1. Confirm swap is disabled now and will stay disabled after a reboot.
+2. Confirm the kernel modules and sysctl settings required for Pod networking are loaded and persistent.
+3. Confirm the container runtime uses the systemd cgroup driver, matching kubelet.
+4. Confirm the required ports are free on the node.
+
+---
+
+## Scenario 26 — Locate the Kubelet Config Source
+
+**Difficulty:** Medium | **Time:** 6 minutes
+
+You need to know where the kubelet on a node is getting its configuration from, because the settings in one file are being overridden.
+
+### Tasks
+
+1. Identify the kubelet's configuration file and any flags or drop-in files that also affect it.
+2. Determine which setting actually takes effect when two sources disagree.
+3. Make a change that only applies to this node and confirm it took effect.
