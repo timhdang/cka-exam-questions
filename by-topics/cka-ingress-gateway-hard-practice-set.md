@@ -39,7 +39,7 @@ export GW_PORT=<port of the Gateway listener>
 kubectl create namespace ing-lab
 kubectl create namespace gw-lab
 kubectl create namespace gw-backend
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -67,7 +67,7 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
+EOF
 ```
 
 Test the Ingress path from your workstation with:
@@ -83,7 +83,7 @@ curl -s -m 3 -H "Host: <hostname>" http://$INGRESS_IP:$INGRESS_PORT/<path>
 **Setup**
 
 ```bash
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -100,7 +100,7 @@ spec:
           service:
             name: app
             port: {number: 80}
-MANIFEST
+EOF
 ```
 
 **Task:** Requests with `Host: app.lab.local` return 404 from the controller. Find out why the rule does not match the request, then fix it so the request reaches the `app` Service. The hostname `app.lab.local` must stay in the Ingress.
@@ -118,7 +118,7 @@ curl -s -m 3 -H "Host: app.lab.local" http://$INGRESS_IP:$INGRESS_PORT/hostname 
 **Setup**
 
 ```bash
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -135,7 +135,7 @@ spec:
           service:
             name: app
             port: {number: 8080}
-MANIFEST
+EOF
 ```
 
 **Task:** Requests to `port.lab.local` return a 503 from the controller. Find the port the backend Service exposes and fix the Ingress.
@@ -153,7 +153,7 @@ curl -s -m 3 -H "Host: port.lab.local" http://$INGRESS_IP:$INGRESS_PORT/hostname
 **Setup**
 
 ```bash
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -170,7 +170,7 @@ spec:
           service:
             name: app
             port: {number: 80}
-MANIFEST
+EOF
 ```
 
 **Task:** `/api/hostname` returns 404, but `/api` alone should be the only exact match. Change the Ingress so that `/api` and everything beneath it reach the backend.
@@ -188,7 +188,7 @@ curl -s -m 3 -H "Host: path.lab.local" http://$INGRESS_IP:$INGRESS_PORT/api/host
 **Setup**
 
 ```bash
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -205,7 +205,7 @@ spec:
           service:
             name: app
             port: {number: 80}
-MANIFEST
+EOF
 ```
 
 **Task:** `class.lab.local` gets no response from the controller and the Ingress has no address. Find the mismatch and fix it without creating a new IngressClass.
@@ -223,7 +223,7 @@ curl -s -m 3 -H "Host: class.lab.local" http://$INGRESS_IP:$INGRESS_PORT/hostnam
 **Setup**
 
 ```bash
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -240,7 +240,7 @@ spec:
           service:
             name: app
             port: {number: 80}
-MANIFEST
+EOF
 ```
 
 **Task:** Requests to `rewrite.lab.local/legacy/hostname` must reach the backend as `/hostname`. Use the ingress-nginx regex and rewrite annotations so the `/legacy` prefix is removed.
@@ -261,7 +261,7 @@ curl -s -m 3 -H "Host: rewrite.lab.local" http://$INGRESS_IP:$INGRESS_PORT/legac
 openssl req -x509 -nodes -newkey rsa:2048 -days 30 -subj "/CN=secure.lab.local" \
   -keyout /tmp/secure.key -out /tmp/secure.crt 2>/dev/null
 kubectl -n ing-lab create secret tls secure-tls --cert=/tmp/secure.crt --key=/tmp/secure.key
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -281,7 +281,7 @@ spec:
           service:
             name: app
             port: {number: 80}
-MANIFEST
+EOF
 ```
 
 **Task:** HTTPS requests to `secure.lab.local` present the controller's default fake certificate instead of the one you created. Fix the Ingress so it uses the correct TLS secret.
@@ -300,7 +300,7 @@ echo | openssl s_client -connect $INGRESS_IP:443 -servername secure.lab.local 2>
 **Setup**
 
 ```bash
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -317,8 +317,8 @@ spec:
           service:
             name: app
             port: {number: 80}
-MANIFEST
-kubectl -n ing-lab apply -f - <<'MANIFEST'
+EOF
+kubectl -n ing-lab apply -f - <<'EOF'
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
@@ -335,7 +335,7 @@ spec:
           service:
             name: cart
             port: {number: 80}
-MANIFEST
+EOF
 ```
 
 (Create a second Service named `cart` that points at the `app` Deployment, the same way as Lab 0b, before you test.)
@@ -355,7 +355,7 @@ curl -s -m 3 -H "Host: shop.lab.local" http://$INGRESS_IP:$INGRESS_PORT/cart/hos
 **Setup**
 
 ```bash
-kubectl -n gw-lab apply -f - <<'MANIFEST'
+kubectl -n gw-lab apply -f - <<'EOF'
 apiVersion: gateway.networking.k8s.io/v1
 kind: Gateway
 metadata:
@@ -370,8 +370,8 @@ spec:
     allowedRoutes:
       namespaces:
         from: All
-MANIFEST
-kubectl -n gw-lab apply -f - <<'MANIFEST'
+EOF
+kubectl -n gw-lab apply -f - <<'EOF'
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -385,7 +385,7 @@ spec:
     - name: app
       namespace: ing-lab
       port: 80
-MANIFEST
+EOF
 ```
 
 (Replace `<your-gateway-class>` with the GatewayClass name you found in Lab 0a. The `app` Service lives in `ing-lab`, so this route also references a cross-namespace backend. Exercise 9 explains how to allow it. For this exercise, ignore that part of the status.)
@@ -405,7 +405,7 @@ kubectl -n gw-lab get httproute app-route -o jsonpath='{.status.parents[0].condi
 **Setup**
 
 ```bash
-kubectl -n gw-backend apply -f - <<'MANIFEST'
+kubectl -n gw-backend apply -f - <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -433,8 +433,8 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
-kubectl -n gw-lab apply -f - <<'MANIFEST'
+EOF
+kubectl -n gw-lab apply -f - <<'EOF'
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -449,7 +449,7 @@ spec:
     - name: backend
       namespace: gw-backend
       port: 80
-MANIFEST
+EOF
 ```
 
 **Task:** The `backend-route` HTTPRoute shows `ResolvedRefs=False`. Allow only this route to reference the `backend` Service in `gw-backend`, and nothing else. Use the Gateway API mechanism designed for cross-namespace references.
@@ -467,7 +467,7 @@ kubectl -n gw-lab get httproute backend-route -o jsonpath='{.status.parents[0].c
 **Setup**
 
 ```bash
-kubectl -n gw-lab apply -f - <<'MANIFEST'
+kubectl -n gw-lab apply -f - <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -495,7 +495,7 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
+EOF
 ```
 
 Create `app-v2` the same way with the label `app-v2`, and a Service named `app-v2`.
@@ -517,7 +517,7 @@ for i in $(seq 1 50); do curl -s -m 2 http://$GW_IP:$GW_PORT/split/hostname; ech
 **Setup**
 
 ```bash
-kubectl -n gw-lab apply -f - <<'MANIFEST'
+kubectl -n gw-lab apply -f - <<'EOF'
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -531,7 +531,7 @@ spec:
     backendRefs:
     - name: app-v1
       port: 80
-MANIFEST
+EOF
 ```
 
 **Task:** Requests to `/hdr` that include the header `x-env: canary` must go to `app-v2`. All other requests to `/hdr` must still go to `app-v1`. Add a second rule with a header match. Order the rules so the more specific match wins.
@@ -550,7 +550,7 @@ curl -s -m 2 http://$GW_IP:$GW_PORT/hdr/hostname | grep -q app-v1 && echo PASS |
 **Setup**
 
 ```bash
-kubectl -n gw-lab apply -f - <<'MANIFEST'
+kubectl -n gw-lab apply -f - <<'EOF'
 apiVersion: gateway.networking.k8s.io/v1
 kind: HTTPRoute
 metadata:
@@ -564,7 +564,7 @@ spec:
     backendRefs:
     - name: app-v1
       port: 80
-MANIFEST
+EOF
 ```
 
 **Task:** Requests to `/old` must return a permanent redirect (HTTP 301) to `/new`, without ever reaching a backend. Replace the backend rule with a RequestRedirect filter. Keep the route name `old-path`.
