@@ -1,12 +1,12 @@
-# CKA Practice Scenarios
+# CKA Practice Scenarios: Control Node, Kubelet, and Linux
 
-A hands-on practice set for Kubernetes administrators preparing for the Certified Kubernetes Administrator (CKA) exam.
+A hands-on practice set focused on the control plane node, the kubelet, the kube-apiserver, and the Linux pieces they depend on: kernel modules, systemd services, networking, and storage.
 
-**How to use this guide:** Work through each scenario on a disposable lab cluster or VM. Figure out the commands yourself, and verify the result before moving on.
+**How to use this guide:** Work through each scenario on a disposable lab VM or cluster. Figure out the commands yourself, and verify the result before moving on.
 
 ## Table of Contents
 
-**Linux and Node Scenarios**
+**Linux Foundations**
 
 - [1. Install a Local Debian Package](#scenario-1--install-a-local-debian-package)
 - [2. Repair a Failed Kubelet Service](#scenario-2--repair-a-failed-kubelet-service)
@@ -19,28 +19,26 @@ A hands-on practice set for Kubernetes administrators preparing for the Certifie
 - [9. Find and Inspect a Running Container](#scenario-9--find-and-inspect-a-running-container)
 - [10. Repair a Broken Package Installation](#scenario-10--repair-a-broken-package-installation)
 
-**Kubernetes Scenarios**
+**Kubelet and Control Node**
 
-- [11. Back Up and Restore etcd](#scenario-11--back-up-and-restore-etcd)
-- [12. Upgrade a Control Plane Node](#scenario-12--upgrade-a-control-plane-node)
-- [13. Drain and Return a Worker Node](#scenario-13--drain-and-return-a-worker-node)
-- [14. Join a New Worker Node](#scenario-14--join-a-new-worker-node)
-- [15. Check Certificate Expiration](#scenario-15--check-certificate-expiration)
-- [16. Fix a Pod Stuck in Pending](#scenario-16--fix-a-pod-stuck-in-pending)
-- [17. Schedule Around a Taint](#scenario-17--schedule-around-a-taint)
-- [18. Recover a Crashing Static Pod](#scenario-18--recover-a-crashing-static-pod)
-- [19. Debug a Service With No Endpoints](#scenario-19--debug-a-service-with-no-endpoints)
-- [20. Fix a Pending PersistentVolumeClaim](#scenario-20--fix-a-pending-persistentvolumeclaim)
-- [21. Create a Scoped ServiceAccount](#scenario-21--create-a-scoped-serviceaccount)
-- [22. Restrict Traffic With a NetworkPolicy](#scenario-22--restrict-traffic-with-a-networkpolicy)
-- [23. Debug DNS Resolution Inside a Cluster](#scenario-23--debug-dns-resolution-inside-a-cluster)
-- [24. Enforce a Namespace Resource Limit](#scenario-24--enforce-a-namespace-resource-limit)
-- [25. Prepare a Node for Kubernetes](#scenario-25--prepare-a-node-for-kubernetes)
-- [26. Locate the Kubelet Config Source](#scenario-26--locate-the-kubelet-config-source)
+- [11. Kube-apiserver Static Pod Will Not Start](#scenario-11--kube-apiserver-static-pod-will-not-start)
+- [12. Kubelet Cannot Reach the Container Runtime](#scenario-12--kubelet-cannot-reach-the-container-runtime)
+- [13. Cgroup Driver Mismatch](#scenario-13--cgroup-driver-mismatch)
+- [14. Kubelet Points at the Wrong API Server](#scenario-14--kubelet-points-at-the-wrong-api-server)
+- [15. Static Pods Are Not Being Started](#scenario-15--static-pods-are-not-being-started)
+- [16. Kubelet Reports Missing CNI Plugins](#scenario-16--kubelet-reports-missing-cni-plugins)
+- [17. Kernel Modules Missing After Reboot](#scenario-17--kernel-modules-missing-after-reboot)
+- [18. Kubelet Refuses to Start With Swap Enabled](#scenario-18--kubelet-refuses-to-start-with-swap-enabled)
+- [19. Port 10250 Is Taken by Another Process](#scenario-19--port-10250-is-taken-by-another-process)
+- [20. Host Firewall Blocks the Control Plane](#scenario-20--host-firewall-blocks-the-control-plane)
+- [21. Kube-apiserver Cannot Reach etcd](#scenario-21--kube-apiserver-cannot-reach-etcd)
+- [22. Read Control Plane Logs With the API Down](#scenario-22--read-control-plane-logs-with-the-api-down)
+- [23. Tune Kubelet Settings Through a Config File](#scenario-23--tune-kubelet-settings-through-a-config-file)
+- [24. Control Node Rebooted and Did Not Recover](#scenario-24--control-node-rebooted-and-did-not-recover)
 
 ---
 
-## Linux and Node Scenarios
+## Linux Foundations
 
 ## Scenario 1 — Install a Local Debian Package
 
@@ -211,245 +209,218 @@ A previous package installation was interrupted and left the system in a partial
 
 ---
 
-## Kubernetes Scenarios
+## Kubelet and Control Node
 
-## Scenario 11 — Back Up and Restore etcd
-
-**Difficulty:** Hard | **Time:** 15 minutes
-
-The cluster's etcd data must be backed up before a maintenance window.
-
-### Tasks
-
-1. Locate the etcd endpoint, certificates, and key files used by the API server.
-2. Take a snapshot of etcd and save it to `/var/backups/etcd-snapshot.db`.
-3. Verify the snapshot is valid.
-4. Simulate a restore by restoring the snapshot to a new data directory, `/var/lib/etcd-restored`.
-5. Describe what must change in the etcd static Pod manifest to use the restored data.
-
----
-
-## Scenario 12 — Upgrade a Control Plane Node
-
-**Difficulty:** Hard | **Time:** 15 minutes
-
-The control plane node runs an older Kubernetes version and must be upgraded by one minor version.
-
-### Tasks
-
-1. Check which versions are available to upgrade to.
-2. Upgrade the kubeadm tool first.
-3. Plan the upgrade and confirm the target version.
-4. Apply the control plane upgrade.
-5. Upgrade the kubelet and kubectl on the node.
-6. Confirm the node reports the new version and is `Ready`.
-
----
-
-## Scenario 13 — Drain and Return a Worker Node
-
-**Difficulty:** Medium | **Time:** 8 minutes
-
-You need to perform maintenance on a worker node without disrupting workloads more than necessary.
-
-### Tasks
-
-1. Safely evict the workloads from the node. Handle DaemonSet-managed Pods and any Pods with local data.
-2. Confirm the node is unschedulable and that Pods moved elsewhere.
-3. Return the node to service.
-4. Confirm new Pods can be scheduled on it.
-
----
-
-## Scenario 14 — Join a New Worker Node
-
-**Difficulty:** Medium | **Time:** 10 minutes
-
-A new worker machine must join an existing kubeadm cluster.
-
-### Tasks
-
-1. Confirm the machine meets the prerequisites: container runtime, kubelet, and the required kernel and sysctl settings.
-2. Generate a valid join command from the control plane. The original token may have expired.
-3. Run the join command on the new node.
-4. Confirm the node appears as `Ready` in the cluster.
-
----
-
-## Scenario 15 — Check Certificate Expiration
-
-**Difficulty:** Medium | **Time:** 5 minutes
-
-Before a planned upgrade, you need to confirm that no cluster certificate expires within the next 30 days.
-
-### Tasks
-
-1. Check the expiration date of every kubeadm-managed certificate.
-2. Identify any certificate expiring within 30 days.
-3. Renew the expiring certificates.
-4. Restart the affected control plane components.
-5. Verify that the API server is still reachable and serving the new certificate.
-
----
-
-## Scenario 16 — Fix a Pod Stuck in Pending
-
-**Difficulty:** Medium | **Time:** 8 minutes
-
-A Deployment named `web` in the `shop` namespace has a Pod stuck in `Pending`.
-
-### Tasks
-
-1. Find the Pending Pod.
-2. Determine why the scheduler cannot place it.
-3. Fix the cause without deleting the Deployment.
-4. Confirm the Pod reaches `Running`.
-
----
-
-## Scenario 17 — Schedule Around a Taint
-
-**Difficulty:** Medium | **Time:** 8 minutes
-
-A worker node named `worker-2` has been tainted, and a workload must still run on it.
-
-### Tasks
-
-1. Identify the taint on `worker-2`.
-2. Create a Pod named `batch-job` in the `jobs` namespace that runs on `worker-2`. It must tolerate the taint and must not be scheduled anywhere else.
-3. Verify the Pod is running on `worker-2`.
-4. Remove the taint and confirm nothing else changed on the node.
-
----
-
-## Scenario 18 — Recover a Crashing Static Pod
+## Scenario 11 — Kube-apiserver Static Pod Will Not Start
 
 **Difficulty:** Hard | **Time:** 10 minutes
 
-The kube-scheduler on the control plane is crash-looping after a configuration change.
+After a change to the control node, the kube-apiserver no longer comes up. Nothing responds on port 6443.
 
 ### Tasks
 
-1. Find the static Pod manifest that controls the scheduler.
-2. Identify the error preventing the scheduler from starting.
-3. Fix the manifest.
-4. Confirm the scheduler is `Running` and that new Pods get scheduled.
-
-**Constraint:** Do not leave backup copies of the manifest in the manifest directory. The kubelet will treat them as static Pods.
+1. Find the kube-apiserver static Pod manifest and confirm the kubelet is trying to run it.
+2. Find the container for kube-apiserver, including any exited ones, and read its logs.
+3. Identify the bad flag or path in the manifest, such as a certificate file that does not exist.
+4. Fix the manifest and confirm the API server becomes reachable on 6443.
 
 ---
 
-## Scenario 19 — Debug a Service With No Endpoints
+## Scenario 12 — Kubelet Cannot Reach the Container Runtime
 
 **Difficulty:** Medium | **Time:** 8 minutes
 
-A Service named `api` in the `backend` namespace returns connection errors, and its endpoints list is empty.
+Kubelet is running but logs repeated errors about connecting to the container runtime. No Pods start on the node.
 
 ### Tasks
 
-1. Compare the Service's selector with the labels on the Pods.
-2. Identify the mismatch.
-3. Fix the problem so the Service has endpoints.
-4. Verify traffic reaches a Pod through the Service.
+1. Find the endpoint kubelet is configured to use for the container runtime.
+2. Confirm the runtime service is running and that its socket exists.
+3. Correct the mismatch between kubelet and the runtime.
+4. Restart the affected service and confirm kubelet reports healthy.
 
 ---
 
-## Scenario 20 — Fix a Pending PersistentVolumeClaim
+## Scenario 13 — Cgroup Driver Mismatch
+
+**Difficulty:** Hard | **Time:** 10 minutes
+
+Kubelet fails at startup and its logs mention a cgroup driver mismatch between kubelet and the container runtime.
+
+### Tasks
+
+1. Find the cgroup driver configured in kubelet.
+2. Find the cgroup driver configured in the container runtime.
+3. Make them match, using the configuration file for the one that is wrong.
+4. Restart the runtime and kubelet in the correct order.
+5. Verify the node returns to `Ready`.
+
+---
+
+## Scenario 14 — Kubelet Points at the Wrong API Server
 
 **Difficulty:** Medium | **Time:** 8 minutes
 
-A PersistentVolumeClaim named `data-pvc` in the `storage-lab` namespace stays in `Pending`.
+A worker node shows as `NotReady`. Its kubelet logs show authentication or connection errors to the API server.
 
 ### Tasks
 
-1. Check the claim's requested size, access mode, and storage class.
-2. Find a PersistentVolume or StorageClass that can satisfy it.
-3. Fix the claim or supply the missing volume.
-4. Mount the claim in a Pod and confirm the Pod can write to it.
+1. Identify the kubeconfig file kubelet uses.
+2. Check the server address and certificate data in that file.
+3. Confirm the address is reachable from the node.
+4. Fix the kubeconfig and restart kubelet.
+5. Verify the node reports `Ready` again.
 
 ---
 
-## Scenario 21 — Create a Scoped ServiceAccount
-
-**Difficulty:** Medium | **Time:** 10 minutes
-
-A monitoring tool needs to read Pods and their logs in the `monitoring` namespace, and nothing else.
-
-### Tasks
-
-1. Create a ServiceAccount named `metrics-reader` in `monitoring`.
-2. Grant it read-only access to Pods and Pod logs in that namespace only.
-3. Verify the permission with an impersonation check: it should succeed for Pods and fail for Secrets and for other namespaces.
-
----
-
-## Scenario 22 — Restrict Traffic With a NetworkPolicy
-
-**Difficulty:** Hard | **Time:** 12 minutes
-
-In the `payments` namespace, Pods labeled `app=db` should accept connections only from Pods labeled `app=api`. All other ingress to them must be blocked.
-
-### Tasks
-
-1. Confirm that the Pods currently accept traffic from any source.
-2. Create a NetworkPolicy that enforces the rule.
-3. Verify an `app=api` Pod can connect to a `db` Pod.
-4. Verify a Pod with a different label cannot connect.
-
----
-
-## Scenario 23 — Debug DNS Resolution Inside a Cluster
+## Scenario 15 — Static Pods Are Not Being Started
 
 **Difficulty:** Medium | **Time:** 8 minutes
 
-Pods in the cluster cannot resolve Service names, but Pods can reach Service IP addresses directly.
+You placed a new static Pod manifest in the expected directory, but no container appears.
 
 ### Tasks
 
-1. Check that the cluster DNS Pods are running.
-2. Check the DNS address that Pods are configured to use.
-3. Test resolution of a Service name from a temporary debug Pod.
-4. Identify and fix the cause.
+1. Find the directory kubelet is configured to watch for static Pods.
+2. Compare it with the directory where you placed the manifest.
+3. Check the manifest for a YAML or syntax error that kubelet would reject.
+4. Fix the problem and confirm the static Pod runs.
 
 ---
 
-## Scenario 24 — Enforce a Namespace Resource Limit
+## Scenario 16 — Kubelet Reports Missing CNI Plugins
 
 **Difficulty:** Medium | **Time:** 8 minutes
 
-The `team-a` namespace must not be able to request more than 2 CPU and 4Gi of memory in total.
+Kubelet logs say no CNI network configuration can be found, and the node stays `NotReady`.
 
 ### Tasks
 
-1. Create a ResourceQuota in `team-a` that enforces this limit.
-2. Try to create a Deployment that exceeds the quota and observe the error.
-3. Create a Deployment that fits within the quota and confirm it runs.
+1. Check the directories where kubelet expects CNI configuration and plugin binaries.
+2. Confirm which of them are empty or missing.
+3. Identify which component is responsible for installing them on this node.
+4. Verify kubelet reports the network as ready.
 
 ---
 
-## Scenario 25 — Prepare a Node for Kubernetes
+## Scenario 17 — Kernel Modules Missing After Reboot
 
-**Difficulty:** Medium | **Time:** 10 minutes
+**Difficulty:** Medium | **Time:** 8 minutes
 
-A fresh Linux machine must meet the requirements for running kubelet before kubeadm is used on it.
+After a reboot, the node no longer has the networking modules Kubernetes needs, and a previously working setup breaks. Someone wrote a module-loading file, but the names in it are wrong.
 
 ### Tasks
 
-1. Confirm swap is disabled now and will stay disabled after a reboot.
-2. Confirm the kernel modules and sysctl settings required for Pod networking are loaded and persistent.
-3. Confirm the container runtime uses the systemd cgroup driver, matching kubelet.
-4. Confirm the required ports are free on the node.
+1. Find the module-loading configuration file and check its contents.
+2. Identify any module name that does not exist on this kernel.
+3. Correct the file.
+4. Load the modules without rebooting and verify they are present.
+5. Confirm they will load on the next boot.
 
 ---
 
-## Scenario 26 — Locate the Kubelet Config Source
+## Scenario 18 — Kubelet Refuses to Start With Swap Enabled
 
 **Difficulty:** Medium | **Time:** 6 minutes
 
-You need to know where the kubelet on a node is getting its configuration from, because the settings in one file are being overridden.
+Kubelet fails to start on a node, and its logs complain that swap is enabled. Swap was re-enabled by a system update.
 
 ### Tasks
 
-1. Identify the kubelet's configuration file and any flags or drop-in files that also affect it.
-2. Determine which setting actually takes effect when two sources disagree.
-3. Make a change that only applies to this node and confirm it took effect.
+1. Confirm swap is active.
+2. Turn swap off for the current session.
+3. Find the place where swap is re-enabled at boot and disable it there.
+4. Start kubelet and verify it runs.
+5. Reboot the node and confirm swap stays off.
+
+---
+
+## Scenario 19 — Port 10250 Is Taken by Another Process
+
+**Difficulty:** Medium | **Time:** 6 minutes
+
+Kubelet logs show that its port is already in use. The control plane cannot reach kubelet for logs and exec.
+
+### Tasks
+
+1. Find which process is listening on the kubelet port.
+2. Determine whether that process should be running on this node.
+3. Stop and disable it if it should not be there.
+4. Restart kubelet and confirm it owns the port.
+
+---
+
+## Scenario 20 — Host Firewall Blocks the Control Plane
+
+**Difficulty:** Hard | **Time:** 10 minutes
+
+Nodes cannot reach the control plane's API server, but the API server is running and listening locally.
+
+### Tasks
+
+1. Confirm the API server responds from the control node itself.
+2. Confirm it does not respond from a worker node.
+3. Inspect the host firewall rules on the control node.
+4. Add a rule that allows the required port and confirm workers can reach it.
+5. Verify the rule persists after a reboot.
+
+---
+
+## Scenario 21 — Kube-apiserver Cannot Reach etcd
+
+**Difficulty:** Hard | **Time:** 10 minutes
+
+The kube-apiserver runs but reports that it cannot connect to etcd. Every `kubectl` command fails.
+
+### Tasks
+
+1. Find the etcd endpoint and certificate paths given to kube-apiserver.
+2. Confirm etcd is running and listening on the expected address.
+3. Confirm the certificate files exist at the paths configured.
+4. Fix the mismatch and confirm the API server returns to healthy.
+
+---
+
+## Scenario 22 — Read Control Plane Logs With the API Down
+
+**Difficulty:** Medium | **Time:** 6 minutes
+
+`kubectl` cannot connect, so you cannot use `kubectl logs` for control plane Pods. You need the logs another way.
+
+### Tasks
+
+1. Find the container runtime used on the control node.
+2. List the control plane containers, including exited ones.
+3. Read the logs of the kube-apiserver and etcd containers.
+4. Identify the most recent error in each.
+
+---
+
+## Scenario 23 — Tune Kubelet Settings Through a Config File
+
+**Difficulty:** Medium | **Time:** 8 minutes
+
+The worker node should allow a maximum of 50 Pods and reserve memory for system processes. Settings must survive a restart.
+
+### Tasks
+
+1. Find the kubelet configuration file in use.
+2. Set the maximum Pods to 50.
+3. Set a system-reserved memory value of 512Mi.
+4. Restart kubelet and verify the node's reported capacity and allocatable values.
+
+---
+
+## Scenario 24 — Control Node Rebooted and Did Not Recover
+
+**Difficulty:** Hard | **Time:** 15 minutes
+
+The control node was rebooted for maintenance. Afterward, the API server, scheduler, and controller manager are all down.
+
+### Tasks
+
+1. Check whether the container runtime and kubelet started.
+2. Check whether the required kernel modules and sysctl settings are present.
+3. Check whether swap came back on.
+4. Check whether the control plane static Pods are running.
+5. Fix every failure you find, then confirm the node returns to `Ready`.
