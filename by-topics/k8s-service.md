@@ -34,7 +34,7 @@ kubectl -n svc-lab exec client -- wget -qO- -T2 http://<service-name>:<port>/hos
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -62,7 +62,7 @@ spec:
   ports:
   - port: 80
     targetPort: http
-MANIFEST
+EOF
 ```
 
 **Task:** Requests to `web:80` currently fail. Make the Service route to the web Pods without changing the Deployment's labels.
@@ -81,7 +81,7 @@ kubectl -n svc-lab exec client -- wget -qO- -T2 http://web:80/hostname && echo P
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -91,7 +91,7 @@ spec:
   ports:
   - port: 80
     targetPort: 9090
-MANIFEST
+EOF
 ```
 
 **Task:** Connections to `web-port:80` are refused. Find the port the Pods actually listen on and fix the Service. Do not change the Deployment.
@@ -109,7 +109,7 @@ kubectl -n svc-lab exec client -- wget -qO- -T2 http://web-port:80/hostname && e
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -119,7 +119,7 @@ spec:
   ports:
   - port: 80
     targetPort: web
-MANIFEST
+EOF
 ```
 
 **Task:** `web-named` has no working backends even though the selector matches. Work out why the named target port does not resolve, then fix it so traffic reaches the Pods.
@@ -137,7 +137,7 @@ kubectl -n svc-lab get endpointslices -l kubernetes.io/service-name=web-named -o
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -149,10 +149,10 @@ spec:
     targetPort: 8080
   - port: 443
     targetPort: 8443
-MANIFEST
+EOF
 ```
 
-**Task:** The apply above fails. Fix the manifest so both ports are kept and the Service is created.
+**Task:** The apply above fails. Fix the EOF so both ports are kept and the Service is created.
 
 **Check**
 
@@ -167,7 +167,7 @@ kubectl -n svc-lab get service web-multi -o jsonpath='{.spec.ports[*].name}' | w
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -179,7 +179,7 @@ spec:
   - port: 80
     targetPort: 8080
     nodePort: 80
-MANIFEST
+EOF
 ```
 
 **Task:** The apply fails. Create the NodePort Service on port `30080` instead.
@@ -217,7 +217,7 @@ curl -s -m 3 http://$NODE_IP:30081/hostname && echo PASS
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -227,7 +227,7 @@ spec:
   selector: {app: web}
   ports:
   - port: 8080
-MANIFEST
+EOF
 ```
 
 **Task:** DNS for `web-headless` returns no addresses. Fix the Service so DNS returns the IP address of each ready backend Pod.
@@ -245,7 +245,7 @@ kubectl -n svc-lab exec client -- nslookup web-headless | grep -c 'Address' | gr
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -276,7 +276,7 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
+EOF
 ```
 
 **Task:** The `api` Service has zero ready endpoints. Work out what the EndpointSlice is telling you, then fix the cause. Do not change the Service.
@@ -294,7 +294,7 @@ kubectl -n svc-lab get endpointslices -l kubernetes.io/service-name=api -o jsonp
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -304,7 +304,7 @@ spec:
   - name: postgres
     port: 5432
     targetPort: 5432
-MANIFEST
+EOF
 ```
 
 **Task:** `external-db` has no selector, so no endpoints are created automatically. Create an EndpointSlice so that `external-db:5432` forwards to the external address `10.99.0.10:5432`. Use the label that links an EndpointSlice to its Service. The port name in the slice must match the Service's port name.
@@ -323,7 +323,7 @@ kubectl -n svc-lab get endpointslices -l kubernetes.io/service-name=external-db 
 
 ```bash
 kubectl create namespace svc-lab-other
-kubectl -n svc-lab-other apply -f - <<'MANIFEST'
+kubectl -n svc-lab-other apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -333,7 +333,7 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
+EOF
 ```
 
 **Task:** Pods in `svc-lab` must reach the `api` Service in `svc-lab-other` by the short name `api`. Create an ExternalName Service in `svc-lab` that points to `api.svc-lab-other.svc.cluster.local`.
@@ -351,7 +351,7 @@ kubectl -n svc-lab exec client -- nslookup api | grep -q 'svc-lab-other' && echo
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -361,7 +361,7 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
+EOF
 kubectl -n svc-lab get service web-type -o jsonpath='{.spec.clusterIP}' > /tmp/web-type-ip.txt
 ```
 
@@ -381,7 +381,7 @@ kubectl -n svc-lab get service web-type -o jsonpath='{.spec.type} {.spec.ports[0
 **Setup**
 
 ```bash
-kubectl -n svc-lab apply -f - <<'MANIFEST'
+kubectl -n svc-lab apply -f - <<'EOF'
 apiVersion: v1
 kind: Service
 metadata:
@@ -391,7 +391,7 @@ spec:
   ports:
   - port: 80
     targetPort: 8080
-MANIFEST
+EOF
 ```
 
 **Task:** Requests from the `client` Pod to `web-sticky` should keep reaching the same backend. Enable client-IP session affinity with a timeout of 300 seconds.
